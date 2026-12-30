@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Empire Life">
+<meta name="theme-color" content="#0b0d12">
+<title>Empire Life Simulator</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #151923;
+    --card-2: #1c2230;
+    --accent: #f5b942;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --pink: #ec4899;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #262e40;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #app {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 84px;
+  }
+  .hidden { display: none !important; }
+
+  /* Onboarding */
+  .screen {
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 100vh;
+    justify-content: center;
+  }
+  .logo {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .subtitle { text-align: center; color: var(--muted); font-size: 14px; }
+  .input-box {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-size: 16px;
+    outline: none;
+  }
+  .input-box:focus { border-color: var(--accent); }
+  .diff-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.15s;
+  }
+  .diff-card.active { border-color: var(--accent); background: rgba(245,185,66,0.08); }
+  .diff-title { font-weight: 700; font-size: 16px; }
+  .diff-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .diff-money { font-weight: 800; color: var(--green); font-size: 15px; }
+
+  /* Buttons */
+  .btn {
+    background: var(--accent);
+    color: #0b0d12;
+    border: none;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-green { background: var(--green); color: #052e16; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: 10px; width: auto; }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11,13,18,0.94);
+    backdrop-filter: blur(10px);
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .player-name { font-weight: 800; font-size: 16px; }
+  .player-age { font-size: 12px; color: var(--muted); }
+  .money-big { font-size: 20px; font-weight: 800; color: var(--green); }
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .bar-wrap { font-size: 11px; color: var(--muted); }
+  .bar-bg {
+    height: 6px;
+    background: var(--card-2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+  /* Content */
+  .content { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .card-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--card-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .green { color: var(--green); }
+  .red { color: var(--red); }
+  .gold { color: var(--accent); }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  /* Filter Pills */
+  .pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    white-space: nowrap;
+    padding: 8px 14px;
+    border-radius: 99px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--accent);
+    color: #0b0d12;
+    border-color: var(--accent);
+  }
+
+  /* Item cards with image */
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .item-img {
+    width: 100%;
+    height: 156px;
+    object-fit: cover;
+    background: var(--card-2);
+    display: block;
+  }
+  .item-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .item-row { display: flex; justify-content: space-between; align-items: center; }
+
+  /* Log */
+  .log-item {
+    font-size: 13px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    color: #e2e8f0;
+  }
+  .log-item:last-child { border-bottom: none; }
+
+  /* Partner & Chat */
+  .partner-header {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .partner-img {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    object-fit: cover;
+    background: var(--card-2);
+  }
+  .chat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .msg-me { align-self: flex-end; background: var(--accent); color: #0b0d12; font-weight: 600; }
+  .msg-them { align-self: flex-start; background: var(--card-2); color: var(--text); }
+  .chat-input-row { display: flex; gap: 8px; }
+
+  /* Bottom Nav */
+  .nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(15,19,27,0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px 12px;
+    z-index: 30;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 19px; }
+  #toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 408px; background: var(--card-2); border: 1px solid var(--accent); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 600; text-align: center; z-index: 50; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .content:not(.hidden) > * { animation: rise .35s ease backwards; }
+  .content.still > * { animation: none; }
+  .content > *:nth-child(2) { animation-delay: .05s; } .content > *:nth-child(3) { animation-delay: .1s; } .content > *:nth-child(n+4) { animation-delay: .15s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.8); } }
+  @keyframes floatUp { from { opacity: 1; } to { opacity: 0; transform: translateY(-38px); } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @keyframes pulse { 50% { transform: scale(1.3); } }
+  .float { position: fixed; top: 46px; right: max(16px, calc(50% - 204px)); font-weight: 800; z-index: 40; pointer-events: none; animation: floatUp 1.1s ease forwards; }
+  .confetti { position: fixed; top: -30px; font-size: 20px; z-index: 70; pointer-events: none; animation: fall 1.6s ease-in forwards; }
+  .nav-btn.active .nav-icon { animation: pulse .35s; }
+  .msg:last-child { animation: pop .25s; }
+  #toast:not(.hidden) { animation: pop .25s; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .modal-box { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--accent); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px; text-align: center; animation: pop .25s; }
+  .modal-icon { font-size: 48px; animation: pulse .6s .25s; }
+  .modal-title { font-weight: 800; font-size: 18px; }
+  .deal { position: relative; height: 26px; border-radius: 99px; background: linear-gradient(90deg, #7f1d1d 32%, #a16207 32% 44%, #22c55e 44% 56%, #a16207 56% 68%, #7f1d1d 68%); }
+  .deal i { position: absolute; top: -5px; width: 6px; height: 36px; margin-left: -3px; border-radius: 4px; background: #fff; }
+  .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; font-size: 11px; }
+  .badge { opacity: .3; filter: grayscale(1); } .badge.on { opacity: 1; filter: none; }
+  .badge b { display: block; font-size: 26px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="modal" class="hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="hidden" role="status"></div>
+  <!-- ONBOARDING -->
+  <div id="screen-start" class="screen">
+    <div>
+      <div class="logo">EMPIRE <span>LIFE</span></div>
+      <div class="subtitle">Simulatore di Business, Lusso e Vita Reale</div>
+    </div>
+    <input id="inp-name" class="input-box" type="text" placeholder="Il tuo nome (es. Marco)">
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="diff-card active" data-diff="easy" onclick="selectDiff('easy', this)">
+        <div><div class="diff-title">Facile (Erede)</div><div class="diff-sub">Ottimo punto di partenza</div></div>
+        <div class="diff-money">€35.000</div>
+      </div>
+      <div class="diff-card" data-diff="normal" onclick="selectDiff('normal', this)">
+        <div><div class="diff-title">Normale (Self-made)</div><div class="diff-sub">Sfida equilibrata</div></div>
+        <div class="diff-money">€15.000</div>
+      </div>
+      <div class="diff-card" data-diff="hard" onclick="selectDiff('hard', this)">
+        <div><div class="diff-title">Difficile (Da zero)</div><div class="diff-sub">Imprevisti e concorrenza</div></div>
+        <div class="diff-money">€1.500</div>
+      </div>
+    </div>
+    <button class="btn" type="button" onclick="startGame()">Inizia la tua vita</button>
+    <button id="btn-continue" class="btn btn-dark hidden" type="button" onclick="loadGame()">Continua partita salvata</button>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="screen-end" class="screen hidden" style="text-align:center;">
+    <div style="font-size:48px;">🕊️</div>
+    <div class="logo">Fine di un'<span>Epoca</span></div>
+    <div class="subtitle" id="end-reason">Hai vissuto una vita intensa.</div>
+    <div class="card" id="end-stats"></div>
+    <button class="btn" type="button" onclick="resetGame()">Inizia una nuova vita</button>
+  </div>
+
+  <!-- MAIN GAME -->
+  <div id="screen-game" class="hidden">
+    <div class="topbar">
+      <div class="top-row">
+        <div>
+          <div class="player-name" id="ui-name">Marco</div>
+          <div class="player-age" id="ui-age">20 anni • Sett. 1</div>
+        </div>
+        <div class="money-big" id="ui-money">€35.000</div>
+      </div>
+      <div class="bars">
+        <div class="bar-wrap">Salute <span id="ui-health-txt">100%</span><div class="bar-bg"><div id="ui-health-bar" class="bar-fill" style="width:100%;background:#22c55e;"></div></div></div>
+        <div class="bar-wrap">Felicità <span id="ui-happy-txt">80%</span><div class="bar-bg"><div id="ui-happy-bar" class="bar-fill" style="width:80%;background:#f5b942;"></div></div></div>
+        <div class="bar-wrap">Status <span id="ui-status-txt">10</span><div class="bar-bg"><div id="ui-status-bar" class="bar-fill" style="width:10%;background:#3b82f6;"></div></div></div>
+      </div>
+    </div>
+
+    <div id="tab-home" class="content"></div>
+    <div id="tab-business" class="content hidden"></div>
+    <div id="tab-invest" class="content hidden"></div>
+    <div id="tab-luxury" class="content hidden"></div>
+    <div id="tab-family" class="content hidden"></div>
+
+    <div class="nav">
+      <button class="nav-btn active" type="button" onclick="switchTab('home', this)"><span class="nav-icon">🏠</span>Vita</button>
+      <button class="nav-btn" type="button" onclick="switchTab('business', this)"><span class="nav-icon">💼</span>Business</button>
+      <button class="nav-btn" type="button" onclick="switchTab('invest', this)"><span class="nav-icon">📈</span>Investi</button>
+      <button class="nav-btn" type="button" onclick="switchTab('luxury', this)"><span class="nav-icon">🏎️</span>Lusso</button>
+      <button class="nav-btn" type="button" onclick="switchTab('family', this)"><span class="nav-icon">❤️</span>Famiglia</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = 'empire_life_save_v5';
+const WEEKS_PER_YEAR = 48;
+let selectedDiff = 'easy';
+let bizFilter = 'all';
+let luxFilter = 'all';
+let S = null;
+
+const BUSINESS_CATALOG = [
+  { id: 'lounge', cat: 'nightlife', name: 'Lounge Bar Centro', cost: 12000, income: 2400, upkeep: 700, desc: 'Aperitivi e cocktail di fascia alta' },
+  { id: 'club', cat: 'nightlife', name: 'Discoteca Urbana', cost: 45000, income: 8500, upkeep: 2300, desc: 'Serate DJ set nel weekend' },
+  { id: 'beachclub', cat: 'nightlife', name: 'Beach Club Costa Smeralda', cost: 110000, income: 19500, upkeep: 5200, desc: 'Lettini VIP, tramonti e party' },
+  { id: 'megaclub', cat: 'nightlife', name: 'Mega Club VIP', cost: 180000, income: 32000, upkeep: 7500, desc: 'Tavoli VIP e ospiti internazionali' },
+  { id: 'usedcars', cat: 'dealer', name: 'Autosalone Usato', cost: 30000, income: 6200, upkeep: 1500, desc: 'Compra-vendita utilitarie e berline' },
+  { id: 'rental', cat: 'dealer', name: 'Noleggio Supercar', cost: 140000, income: 24000, upkeep: 6800, desc: 'Affitti giornalieri a turisti e VIP' },
+  { id: 'luxurydealer', cat: 'dealer', name: 'Showroom Supercar', cost: 250000, income: 44000, upkeep: 9500, desc: 'Ferrari, Porsche e Lamborghini' },
+  { id: 'aviation', cat: 'dealer', name: 'Charter Jet Privati', cost: 950000, income: 145000, upkeep: 38000, desc: 'Voli executive su misura' },
+  { id: 'agency', cat: 'realestate', name: 'Agenzia Immobiliare', cost: 40000, income: 7800, upkeep: 1900, desc: 'Intermediazione e affitti' },
+  { id: 'airbnb_net', cat: 'realestate', name: 'Rete Loft & Short-Rent', cost: 160000, income: 28000, upkeep: 7200, desc: 'Appartamenti di design in centro' },
+  { id: 'developer', cat: 'realestate', name: 'Impresa Costruzioni', cost: 320000, income: 56000, upkeep: 11000, desc: 'Palazzi, loft e ville di lusso' },
+  { id: 'mall', cat: 'realestate', name: 'Centro Commerciale Prime', cost: 1400000, income: 210000, upkeep: 54000, desc: 'Royalties da decine di brand' },
+  { id: 'ecom', cat: 'tech', name: 'Brand E-Commerce Scalabile', cost: 22000, income: 4800, upkeep: 1100, desc: 'Drop/stock con funnel ad alte vendite' },
+  { id: 'agency_ads', cat: 'tech', name: 'Agenzia Growth & Media', cost: 65000, income: 13000, upkeep: 3200, desc: 'Campagne e clienti recurring' },
+  { id: 'saas', cat: 'tech', name: 'Startup SaaS B2B', cost: 210000, income: 41000, upkeep: 8500, desc: 'Abbonamenti ricorrenti ad alto margine' },
+  { id: 'ai_lab', cat: 'tech', name: 'AI Lab & Robotics', cost: 850000, income: 155000, upkeep: 39000, desc: 'Brevetti e contratti enterprise' },
+  { id: 'fintech', cat: 'finance', name: 'Boutique Wealth Advisory', cost: 190000, income: 36000, upkeep: 8200, desc: 'Gestione patrimoni privati' },
+  { id: 'vc_fund', cat: 'finance', name: 'Micro-VC Fund', cost: 600000, income: 105000, upkeep: 24000, desc: 'Quote in aziende in espansione' },
+  { id: 'pe_desk', cat: 'finance', name: 'Private Equity Desk', cost: 1800000, income: 310000, upkeep: 72000, desc: 'Ristrutturazione e rivendita PMI' },
+  { id: 'streetwear', cat: 'luxury', name: 'Label Streetwear', cost: 55000, income: 11500, upkeep: 2900, desc: 'Drop limitati e collab' },
+  { id: 'maison', cat: 'luxury', name: 'Maison Alta Moda', cost: 480000, income: 86000, upkeep: 22000, desc: 'Sfilate, pelletteria e flagship' },
+  { id: 'watchmaker', cat: 'luxury', name: 'Manifattura Orologi', cost: 1200000, income: 195000, upkeep: 49000, desc: 'Calibri esclusivi da collezione' },
+  { id: 'holding', cat: 'luxury', name: 'Holding Globale', cost: 3500000, income: 580000, upkeep: 125000, desc: 'Controllo multi-settore e dividendi' }
+];
+
+const LUXURY_CATALOG = [
+  { id: 'fiat500', cat: 'car', name: 'Fiat 500 Sport', brand: 'Fiat', price: 16000, upkeep: 180, status: 5, happy: 6 },
+  { id: 'golf_r', cat: 'car', name: 'Golf R Performance', brand: 'Volkswagen', price: 54000, upkeep: 360, status: 14, happy: 11 },
+  { id: 'audirs3', cat: 'car', name: 'Audi RS3', brand: 'Audi', price: 68000, upkeep: 450, status: 18, happy: 14 },
+  { id: 'bmwm4', cat: 'car', name: 'BMW M4 Competition', brand: 'BMW', price: 98000, upkeep: 620, status: 25, happy: 18 },
+  { id: 'amg_gt', cat: 'car', name: 'Mercedes-AMG GT', brand: 'Mercedes', price: 132000, upkeep: 840, status: 34, happy: 22 },
+  { id: 'porsche911', cat: 'car', name: 'Porsche 911 Carrera', brand: 'Porsche', price: 145000, upkeep: 900, status: 38, happy: 24 },
+  { id: 'nissangtr', cat: 'car', name: 'GT-R Nismo', brand: 'Nissan', price: 215000, upkeep: 1350, status: 52, happy: 29 },
+  { id: 'aston_v12', cat: 'car', name: 'Vanquish V12', brand: 'Aston Martin', price: 285000, upkeep: 1850, status: 64, happy: 33 },
+  { id: 'ferrari296', cat: 'car', name: 'Ferrari 296 GTB', brand: 'Ferrari', price: 320000, upkeep: 2100, status: 70, happy: 35 },
+  { id: 'mclaren750', cat: 'car', name: '750S Spider', brand: 'McLaren', price: 390000, upkeep: 2500, status: 82, happy: 40 },
+  { id: 'lamborev', cat: 'car', name: 'Lamborghini Revuelto', brand: 'Lamborghini', price: 580000, upkeep: 3400, status: 95, happy: 45 },
+  { id: 'rolls_spectre', cat: 'car', name: 'Spectre Coupé', brand: 'Rolls-Royce', price: 650000, upkeep: 3900, status: 108, happy: 48 },
+  { id: 'koenigsegg', cat: 'car', name: 'Jesko Attack', brand: 'Koenigsegg', price: 2400000, upkeep: 9800, status: 138, happy: 56 },
+  { id: 'bugatti', cat: 'car', name: 'Bugatti Chiron', brand: 'Bugatti', price: 3200000, upkeep: 12000, status: 150, happy: 60 },
+  { id: 'studio_brera', cat: 'house', name: 'Monolocale Brera', brand: 'Milano - Centro', price: 240000, upkeep: 520, status: 28, happy: 15 },
+  { id: 'loft_mi', cat: 'house', name: 'Loft Moderno', brand: 'Milano - Porta Nuova', price: 420000, upkeep: 950, status: 45, happy: 22 },
+  { id: 'chalet_cortina', cat: 'house', name: 'Chalet Alpino', brand: 'Cortina d’Ampezzo', price: 720000, upkeep: 1450, status: 62, happy: 28 },
+  { id: 'attico_rm', cat: 'house', name: 'Attico Panoramico', brand: 'Roma - Parioli', price: 950000, upkeep: 1900, status: 75, happy: 30 },
+  { id: 'masseria_puglia', cat: 'house', name: 'Masseria Uliveto', brand: 'Valle d’Itria', price: 1450000, upkeep: 2700, status: 92, happy: 36 },
+  { id: 'villa_como', cat: 'house', name: 'Villa sul Lago', brand: 'Lago di Como', price: 2400000, upkeep: 4500, status: 120, happy: 45 },
+  { id: 'villa_ibiza', cat: 'house', name: 'Villa Scogliera', brand: 'Ibiza - Es Cubells', price: 3300000, upkeep: 6200, status: 140, happy: 50 },
+  { id: 'villa_miami', cat: 'house', name: 'Villa sul Mare', brand: 'Miami Beach', price: 4500000, upkeep: 8500, status: 160, happy: 55 },
+  { id: 'villa_beverly', cat: 'house', name: 'Estate Beverly Hills', brand: 'Los Angeles', price: 6400000, upkeep: 11200, status: 190, happy: 64 },
+  { id: 'pent_dubai', cat: 'house', name: 'Penthouse Skyline', brand: 'Dubai Marina', price: 8200000, upkeep: 14000, status: 220, happy: 70 },
+  { id: 'watch_diver', cat: 'extra', name: 'Submariner Acciaio', brand: 'Ginevra Heritage', price: 14500, upkeep: 0, status: 12, happy: 8 },
+  { id: 'watch', cat: 'extra', name: 'Orologio di Lusso', brand: 'Edizione Limitata', price: 28000, upkeep: 0, status: 20, happy: 12 },
+  { id: 'watch_royal', cat: 'extra', name: 'Ottagonale Scheletrato', brand: 'Atelier Haute', price: 68000, upkeep: 0, status: 32, happy: 18 },
+  { id: 'watch_tourbillon', cat: 'extra', name: 'Tourbillon Oro Rosa', brand: 'Maison Chrono', price: 145000, upkeep: 0, status: 50, happy: 25 },
+  { id: 'yacht_60', cat: 'extra', name: 'Yacht 60ft Flybridge', brand: 'Cantieri Nord', price: 1850000, upkeep: 5800, status: 115, happy: 44 },
+  { id: 'jet_light', cat: 'extra', name: 'Jet Privato Light', brand: 'Aviazione Civile', price: 5200000, upkeep: 16000, status: 175, happy: 58 }
+];
+
+const INVEST_CATALOG = [
+  { id: 'etf', name: 'ETF Globale', minR: -0.008, maxR: 0.011 },
+  { id: 'tech', name: 'Azioni Tech', minR: -0.025, maxR: 0.032 },
+  { id: 'crypto', name: 'Crypto Index', minR: -0.065, maxR: 0.072 }
+];
+
+const PARTNERS_POOL = [
+  { name: 'Sofia', age: 23, job: 'Modella', charm: 96, img: 'https://placehold.co/200x200/ec4899/fff?text=Sofia' },
+  { name: 'Giulia', age: 25, job: 'Architetta', charm: 91, img: 'https://placehold.co/200x200/8b5cf6/fff?text=Giulia' },
+  { name: 'Martina', age: 24, job: 'PR Eventi', charm: 89, img: 'https://placehold.co/200x200/f43f5e/fff?text=Martina' },
+  { name: 'Alessandro', age: 27, job: 'Imprenditore', charm: 92, img: 'https://placehold.co/200x200/3b82f6/fff?text=Alex' },
+  { name: 'Lorenzo', age: 26, job: 'Fotografo', charm: 88, img: 'https://placehold.co/200x200/14b8a6/fff?text=Lory' }
+];
+
+BUSINESS_CATALOG.forEach(b => { b.cost *= 2; });
+BUSINESS_CATALOG.forEach(b => { b.income = b.upkeep + Math.round((b.income - b.upkeep) * 0.1); });
+
+const LIVING_COST_MONTH = 1100, MAX_ENERGY = 3, DEBT_LIMIT = -5000;
+const JOBS = [
+  { id: 'none', name: 'Solo imprenditore', pay: 0, status: 0 },
+  { id: 'bar', name: 'Barista', pay: 1500, status: 0 },
+  { id: 'sales', name: 'Venditore', pay: 2300, status: 18 },
+  { id: 'manager', name: 'Manager', pay: 4200, status: 45 }
+];
+const GOALS = [
+  { v: 50000, name: 'Primo capitale' },
+  { v: 250000, name: 'Benestante' },
+  { v: 1000000, name: 'Milionario' },
+  { v: 10000000, name: 'Impero' }
+];
+const ACTIONS = {
+  overtime: { label: '💪 Straordinari', cost: 0, fn: () => { const g = Math.round(jobOf().pay * 0.1) || 120; S.money += g; S.happy -= 2; return `Straordinari: +${fmt(g)}`; } },
+  gym: { label: '🏋️ Palestra', cost: 40, fn: () => { S.health += 3; S.happy += 2; return 'Allenamento fatto: +3 salute'; } },
+  doctor: { label: '🩺 Check-up', cost: 250, fn: () => { S.health += 8; return 'Check-up: +8 salute'; } },
+  holiday: { label: '✈️ Weekend', cost: 900, fn: () => { S.happy += 16; S.health += 2; return 'Weekend relax: +16 felicità'; } }
+};
+
+const clamp = v => Math.max(0, Math.min(100, v));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jobOf = () => JOBS.find(j => j.id === S.job) || JOBS[0];
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 2500);
+}
+function useEnergy() {
+  if (S.energy <= 0) { toast('Energie finite: avanza di 1 settimana.'); return false; }
+  S.energy--;
+  return true;
+}
+function doAction(id) {
+  const a = ACTIONS[id];
+  if (S.money < a.cost) return toast('Fondi insufficienti!');
+  if (!useEnergy()) return;
+  S.money -= a.cost;
+  const msg = a.fn();
+  S.health = clamp(S.health); S.happy = clamp(S.happy);
+  S.logs.unshift(msg); toast(msg);
+  saveGame(); renderAll();
+}
+function setJob(id) {
+  const j = JOBS.find(x => x.id === id);
+  if (S.status < j.status) return toast(`Serve Status ${j.status}.`);
+  S.job = id;
+  S.logs.unshift(`👔 Nuovo lavoro: ${j.name}`);
+  saveGame(); renderAll();
+}
+function netWorth() {
+  let t = S.money + Object.values(S.investments).reduce((a, b) => a + (Number(b) || 0), 0);
+  S.businesses.forEach(b => { t += getBusinessValuation(b, BUSINESS_CATALOG.find(x => x.id === b.id)); });
+  S.assets.forEach(id => { const it = LUXURY_CATALOG.find(x => x.id === id); if (it) t += resale(it); });
+  return t;
+}
+function resale(item) { return Math.round(item.price * (item.cat === 'house' ? 0.92 : 0.7)); }
+function sellLuxury(id, silent) {
+  const item = LUXURY_CATALOG.find(x => x.id === id);
+  if (!item || !S.assets.includes(id)) return;
+  S.assets = S.assets.filter(a => a !== id);
+  S.money += resale(item);
+  S.status = Math.max(0, S.status - item.status);
+  S.logs.unshift(`🔁 Venduto ${item.name} per ${fmt(resale(item))}`);
+  if (!silent) { saveGame(); renderAll(); }
+}
+function marry() {
+  if (!S.partner || S.partner.married || S.partner.affinity < 85) return;
+  if (S.money < 15000) return toast('Il matrimonio costa €15.000.');
+  S.money -= 15000;
+  S.partner.married = true;
+  S.happy = clamp(S.happy + 25);
+  S.status += 10;
+  burst(['💍','❤️','🎉']);
+  S.logs.unshift(`💍 Hai sposato ${S.partner.name}!`);
+  saveGame(); renderAll();
+}
+function dateNight() {
+  if (!S.partner) return;
+  if (S.money < 120) return toast('Fondi insufficienti!');
+  if (!useEnergy()) return;
+  S.money -= 120;
+  S.partner.affinity = clamp(S.partner.affinity + 10);
+  S.happy = clamp(S.happy + 6);
+  S.logs.unshift(`🥂 Serata con ${S.partner.name}`);
+  saveGame(); renderAll();
+}
+function checkGoals() {
+  const w = netWorth();
+  GOALS.forEach(g => {
+    if (w >= g.v && !S.goals.includes(g.v)) {
+      S.goals.push(g.v);
+      S.logs.unshift(`🏆 Traguardo: ${g.name}`);
+      toast(`🏆 Traguardo raggiunto: ${g.name}`);
+    }
+  });
+}
+function coverDebt() {
+  if (S.money >= DEBT_LIMIT) return true;
+  Object.keys(S.investments).forEach(k => { S.money += S.investments[k]; S.investments[k] = 0; });
+  while (S.money < 0 && S.assets.length) sellLuxury(S.assets[0], true);
+  while (S.money < 0 && S.businesses.length) sellBusiness(0, true);
+  S.logs.unshift('⚠️ Debiti: vendite forzate.');
+  return S.money >= DEBT_LIMIT;
+}
+function migrate() {
+  S.job = S.job || 'none';
+  S.energy = S.energy ?? MAX_ENERGY;
+  S.goals = S.goals || [];
+  S.badges = S.badges || [];
+  S.memory = S.memory || {};
+  S.chatCount = S.chatCount || 0;
+  S.weeks = S.weeks ?? (S.months ? S.months * 4 : 0);
+  S.investments = Object.assign({ etf: 0, tech: 0, crypto: 0 }, S.investments || {});
+}
+
+// ---- Animazioni ----
+let shownMoney = null, moneyFrame = 0;
+function animateMoney(to) {
+  const el = document.getElementById('ui-money');
+  const from = shownMoney === null ? to : shownMoney;
+  shownMoney = to;
+  cancelAnimationFrame(moneyFrame);
+  if (from === to) { el.textContent = fmt(to); return; }
+  floatText((to > from ? '+' : '-') + fmt(Math.abs(to - from)), to > from);
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 600);
+    el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) moneyFrame = requestAnimationFrame(step);
+  };
+  moneyFrame = requestAnimationFrame(step);
+}
+function floatText(text, good) {
+  const f = document.createElement('div');
+  f.className = 'float ' + (good ? 'green' : 'red');
+  f.textContent = text;
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1100);
+}
+function burst(icons) {
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = icons[i % icons.length];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDelay = Math.random() * 0.4 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2200);
+  }
+}
+
+// ---- Finestra popup ----
+function modal(icon, title, text, choices) {
+  const m = document.getElementById('modal');
+  m.innerHTML = `<div class="modal-box"><div class="modal-icon">${icon}</div><div class="modal-title">${title}</div><div class="muted">${text}</div></div>`;
+  choices.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + (c.style || '');
+    b.textContent = c.label;
+    b.onclick = () => { clearInterval(dealTimer); m.classList.add('hidden'); if (c.fn) c.fn(); };
+    m.firstElementChild.appendChild(b);
+  });
+  m.classList.remove('hidden');
+}
+function outcome(icon, title, text) {
+  S.health = clamp(S.health); S.happy = clamp(S.happy); S.status = Math.max(0, S.status);
+  S.logs.unshift(`${icon} ${text}`);
+  saveGame(); renderAll();
+  modal(icon, title, text, [{ label: 'Ok' }]);
+}
+
+// ---- Eventi con scelta ----
+const stake = () => Math.round(Math.max(500, Math.min(50000, netWorth() * 0.06)) / 100) * 100;
+const chance = p => Math.random() < p;
+const EVENTS = [
+  { icon: '🤝', title: 'Un amico ha un’idea', text: v => `Ti chiede ${fmt(v)} per la sua startup. Può andare benissimo o sparire tutto.`, yes: 'Investo', no: 'No grazie', cost: 1,
+    run: v => chance(0.4) ? (S.money += v * 2.3, ['Colpo grosso!', `La startup è decollata: ti tornano ${fmt(v * 2.3)}`]) : ['È andata male', `La startup ha chiuso: persi ${fmt(v)}`] },
+  { icon: '🎰', title: 'Serata al tavolo', text: v => `Puntata secca da ${fmt(v)}: raddoppi oppure perdi tutto.`, yes: 'Punto', no: 'Vado a casa', cost: 1,
+    run: v => chance(0.45) ? (S.money += v * 2, ['Hai vinto!', `Incassi ${fmt(v * 2)}`]) : (S.happy -= 6, ['Banco vince', `Persi ${fmt(v)}`]) },
+  { icon: '🌟', title: 'Gala esclusivo', text: v => `Un invito da ${fmt(v)} per farti conoscere in città.`, yes: 'Ci vado', no: 'Salto', cost: 1,
+    run: () => (S.status += 4, S.happy += 8, ['Che serata', 'Nuovi contatti: +4 status e +8 felicità']) },
+  { icon: '📞', title: 'Turno extra urgente', text: () => 'Ti offrono un lavoretto pesante nel weekend.', yes: 'Accetto', no: 'Riposo', cost: 0,
+    run: () => (S.money += 700, S.health -= 5, ['Fatto', '+€700 ma sei a pezzi: -5 salute']) },
+  { icon: '🐕', title: 'Un cane abbandonato', text: () => 'Ti segue fino a casa. Lo tieni? (spese: €300)', yes: 'Benvenuto!', no: 'Chiamo il canile', cost: 0,
+    run: () => (S.money -= 300, S.happy += 15, ['Nuovo amico', 'Hai un cane: +15 felicità']) }
+];
+function randomEvent() {
+  const e = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  const v = stake();
+  modal(e.icon, e.title, e.text(v), [
+    { label: e.yes, style: 'btn-green', fn: () => {
+      if (e.cost && S.money < v) return toast('Non hai abbastanza soldi!');
+      if (e.cost) S.money -= v;
+      const [t, msg] = e.run(v);
+      outcome(e.icon, t, msg);
+    } },
+    { label: e.no, style: 'btn-dark' }
+  ]);
+}
+
+// ---- Minigioco ----
+let dealTimer = 0;
+function startDeal() {
+  if (!useEnergy()) return;
+  saveGame(); renderAll();
+  const t0 = Date.now();
+  let pos = 0;
+  modal('🎯', 'Trattativa lampo', 'Premi STOP quando il segno è nella zona verde.', [
+    { label: 'STOP', fn: () => {
+      const dist = Math.abs(pos - 50);
+      const base = 80 + Math.min(600, S.status * 3);
+      const gain = dist <= 6 ? base * 2 : dist <= 18 ? base : 0;
+      S.money += gain;
+      if (gain) burst(['💶', '✨']);
+      outcome('🎯', dist <= 6 ? 'Perfetto!' : gain ? 'Buon affare' : 'Affare saltato', gain ? `Trattativa chiusa: +${fmt(gain)}` : 'Il cliente se n’è andato.');
+    } }
+  ]);
+  const box = document.querySelector('.modal-box');
+  box.insertBefore(Object.assign(document.createElement('div'), { className: 'deal', innerHTML: '<i></i>' }), box.querySelector('button'));
+  dealTimer = setInterval(() => {
+    const p = ((Date.now() - t0) / 9) % 200;
+    pos = p < 100 ? p : 200 - p;
+    const needle = box.querySelector('.deal i');
+    if (needle) needle.style.left = pos + '%';
+  }, 16);
+}
+
+// ---- Obiettivi ----
+const BADGES = [
+  { id: 'biz', icon: '🏢', name: 'Prima azienda', ok: () => S.businesses.length >= 1 },
+  { id: 'biz5', icon: '🏙️', name: '5 aziende', ok: () => S.businesses.length >= 5 },
+  { id: 'car', icon: '🏎️', name: 'Prima auto', ok: () => S.assets.some(a => { const it = LUXURY_CATALOG.find(x => x.id === a); return it && it.cat === 'car'; }) },
+  { id: 'house', icon: '🏡', name: 'Prima casa', ok: () => S.assets.some(a => { const it = LUXURY_CATALOG.find(x => x.id === a); return it && it.cat === 'house'; }) },
+  { id: 'love', icon: '💍', name: 'Sposati', ok: () => !!(S.partner && S.partner.married) },
+  { id: 'k100', icon: '💰', name: '€100.000', ok: () => netWorth() >= 100000 },
+  { id: 'age', icon: '🎂', name: '40 anni', ok: () => S.age >= 40 },
+  { id: 'mil', icon: '👑', name: 'Milionario', ok: () => netWorth() >= 1000000 }
+];
+function checkBadges() {
+  S.badges = S.badges || [];
+  BADGES.forEach(b => {
+    if (!S.badges.includes(b.id) && b.ok()) {
+      S.badges.push(b.id);
+      toast(`${b.icon} Obiettivo sbloccato: ${b.name}`);
+      burst([b.icon, '✨', '🎉']);
+    }
+  });
+}
+
+function fmt(n) { return '€' + Math.round(n).toLocaleString('it-IT'); }
+function selectDiff(diff, el) {
+  selectedDiff = diff;
+  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+function init() {
+  try { if (localStorage.getItem(SAVE_KEY)) document.getElementById('btn-continue').classList.remove('hidden'); } catch (_) {}
+}
+function startGame() {
+  const inp = document.getElementById('inp-name');
+  const name = (inp && inp.value ? inp.value.trim() : '') || 'Marco';
+  const startMoney = selectedDiff === 'easy' ? 35000 : selectedDiff === 'normal' ? 15000 : 1500;
+  S = {
+    name, age: 20, weeks: 0, money: startMoney, health: 100, happy: 80, status: 10,
+    businesses: [], investments: { etf: 0, tech: 0, crypto: 0 }, assets: [],
+    partner: null, chat: [], memory: {}, job: 'bar', energy: MAX_ENERGY, goals: [], badges: [], chatCount: 0,
+    logs: [`Hai iniziato la tua nuova vita con ${fmt(startMoney)}.`]
+  };
+  saveGame(); showGame();
+}
+function saveGame() { try { if (S) localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (_) {} }
+function loadGame() {
+  try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return; S = JSON.parse(raw); migrate(); showGame(); } catch (_) {}
+}
+function resetGame() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+  document.getElementById('screen-end').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  document.getElementById('btn-continue').classList.add('hidden');
+}
+function showGame() {
+  shownMoney = null;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-end').classList.add('hidden');
+  document.getElementById('screen-game').classList.remove('hidden');
+  renderAll();
+}
+function switchTab(tab, btn) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('still', 'hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+function getWeeklyTotals() {
+  let inc = jobOf().pay / 4, exp = LIVING_COST_MONTH / 4;
+  S.businesses.forEach(b => {
+    const def = BUSINESS_CATALOG.find(x => x.id === b.id);
+    if (def) { inc += (def.income * b.level) / 4; exp += (def.upkeep * b.level) / 4; }
+  });
+  S.assets.forEach(aid => { const a = LUXURY_CATALOG.find(x => x.id === aid); if (a) exp += a.upkeep / 4; });
+  return { inc, exp, net: inc - exp };
+}
+function getBusinessValuation(b, def) {
+  if (!def) return 0;
+  const mult = b.marketMult || 1;
+  const invested = b.invested ?? def.cost * (1 + 0.9 * (b.level * (b.level - 1) / 2));
+  return Math.round(invested * 0.85 * mult);
+}
+function advanceWeek() {
+  S.weeks++; S.age = 20 + Math.floor(S.weeks / WEEKS_PER_YEAR);
+  const { net } = getWeeklyTotals(); S.money += net;
+  S.businesses.forEach(b => {
+    const cur = b.marketMult || 1;
+    const delta = (Math.random() - 0.5) * 0.04 + (1 - cur) * 0.04;
+    b.marketMult = Number(Math.max(0.75, Math.min(1.3, cur + delta)).toFixed(2));
+  });
+  let invNet = 0;
+  INVEST_CATALOG.forEach(inv => {
+    let val = Number(S.investments[inv.id]) || 0;
+    if (val > 0.01) {
+      const r = inv.minR + Math.random() * (inv.maxR - inv.minR);
+      const diff = val * r; val = Math.max(0, val + diff);
+      if (val < 0.01) val = 0;
+      S.investments[inv.id] = Number(val.toFixed(2)); invNet += diff;
+    } else { S.investments[inv.id] = 0; }
+  });
+  if (S.weeks % 4 === 0) {
+    if (S.age >= 65) S.health = Math.max(0, S.health - Math.floor(1 + Math.random() * (S.age >= 80 ? 4 : 2)));
+    else if (Math.random() < 0.22) S.health = Math.max(0, S.health - 1);
+    S.chatCount = 0;
+  }
+  let log = `Sett. ${S.weeks}: bilancio ${net >= 0 ? '+' : ''}${fmt(net)}`;
+  if (Math.abs(invNet) >= 1) log += ` • inv ${invNet >= 0 ? '+' : ''}${fmt(invNet)}`;
+  S.logs.unshift(log); if (S.logs.length > 20) S.logs.pop();
+  S.energy = MAX_ENERGY; S.happy = clamp(S.happy - 1 + (S.partner ? (S.partner.married ? 1 : 0.4) : 0));
+  if (S.happy < 25) S.health = Math.max(0, S.health - 1);
+  if (S.partner && S.weeks % 4 === 0) {
+    S.partner.affinity = clamp(S.partner.affinity - (S.partner.married ? 2 : 4));
+    if (S.partner.affinity > 0 && Math.random() < 0.35) partnerWrites();
+    if (S.partner.affinity === 0) {
+      S.logs.unshift(`💔 ${S.partner.name} ti ha lasciato: troppo trascurato/a.`);
+      S.partner = null; S.chat = []; S.happy = clamp(S.happy - 20);
+    }
+  }
+  if (Math.random() < 0.07) {
+    const events = [
+      { msg: 'Mancia/bonus! +€200 e +3 felicità', fn: () => { S.money += 200; S.happy = Math.min(100, S.happy + 3); } },
+      { msg: 'Piccola spesa imprevista: -€350', fn: () => { S.money -= 350; } },
+      { msg: 'Giornata storta: -3 salute', fn: () => { S.health = Math.max(0, S.health - 3); } },
+      { msg: 'Multa: -€220', fn: () => { S.money -= 220; } },
+      { msg: 'Energia al top! +2 salute', fn: () => { S.health = Math.min(100, S.health + 2); } }
+    ];
+    const ev = events[Math.floor(Math.random() * events.length)]; ev.fn(); S.logs.unshift('⚡ ' + ev.msg);
+  }
+  if (!coverDebt()) { endGame('Bancarotta: i debiti ti hanno travolto.'); return; }
+  checkGoals();
+  if (S.health <= 0 || S.age >= 98) {
+    endGame(S.health <= 0 ? 'La tua salute si è esaurita.' : 'Hai raggiunto la veneranda età di 98 anni.'); return;
+  }
+  saveGame(); renderAll();
+  if (Math.random() < 0.14) randomEvent();
+}
+function endGame(reason) {
+  document.getElementById('screen-game').classList.add('hidden');
+  document.getElementById('screen-end').classList.remove('hidden');
+  document.getElementById('end-reason').textContent = reason;
+  document.getElementById('end-stats').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-lbl">Età raggiunta</div><div class="stat-val">${S.age} anni</div></div>
+      <div class="stat-box"><div class="stat-lbl">Patrimonio netto</div><div class="stat-val green">${fmt(netWorth())}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Aziende create</div><div class="stat-val gold">${S.businesses.length}</div></div>
+      <div class="stat-box"><div class="stat-lbl">Beni di lusso</div><div class="stat-val">${S.assets.length}</div></div>
+    </div>`;
+  try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+}
+function buyBusiness(id) {
+  const def = BUSINESS_CATALOG.find(b => b.id === id);
+  if (!def || S.businesses.some(b => b.id === id)) return toast('La possiedi già: potenziala.');
+  if (S.money < def.cost) return toast('Fondi insufficienti!');
+  S.money -= def.cost;
+  burst(['💼','✨']);
+  S.businesses.push({ id: def.id, level: 1, marketMult: 1, invested: def.cost });
+  S.status += 8; S.logs.unshift(`🏢 Hai comprato: ${def.name}`); saveGame(); renderAll();
+}
+function upgradeBusiness(idx) {
+  const b = S.businesses[idx], def = BUSINESS_CATALOG.find(x => x.id === b.id);
+  const cost = Math.round(def.cost * 0.9 * b.level);
+  if (b.level >= 5) return toast('Livello massimo raggiunto.');
+  if (S.money < cost) return toast('Fondi insufficienti!');
+  b.invested = (b.invested ?? def.cost * (1 + 0.9 * (b.level * (b.level - 1) / 2))) + cost;
+  S.money -= cost; b.level++; S.logs.unshift(`⬆️ Potenziato ${def.name} al Lv.${b.level}`); saveGame(); renderAll();
+}
+function sellBusiness(idx, silent) {
+  const b = S.businesses[idx], def = BUSINESS_CATALOG.find(x => x.id === b.id);
+  const salePrice = getBusinessValuation(b, def);
+  S.money += salePrice; S.businesses.splice(idx, 1);
+  S.logs.unshift(`🤝 Venduto ${def.name} (Lv.${b.level}) per ${fmt(salePrice)}`);
+  if (!silent) { saveGame(); renderAll(); }
+}
+function specialNight() {
+  if (!S.businesses.some(b => ['lounge','club','beachclub','megaclub'].includes(b.id))) return toast('Compra prima un locale o un club!');
+  if (!useEnergy()) return;
+  const gain = 200 + Math.floor(Math.random() * 600);
+  S.money += gain; S.happy = Math.min(100, S.happy + 3);
+  toast(`Incasso extra: +${fmt(gain)}`); S.logs.unshift(`🎉 Serata Speciale riuscita! Incasso extra: +${fmt(gain)}`); saveGame(); renderAll();
+}
+function readAmount(id) {
+  const el = document.getElementById('amt-' + id);
+  if (!el) return 0;
+  const n = Number(el.value.replace(/[€\s.]/g, '').replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+function buyInvest(id, all) {
+  const inv = INVEST_CATALOG.find(x => x.id === id);
+  const amt = all ? Math.floor(S.money) : readAmount(id);
+  if (amt <= 0) return toast('Scrivi una somma valida.');
+  if (amt > S.money) return toast('Fondi insufficienti!');
+  S.money -= amt; S.investments[id] = Number(((Number(S.investments[id]) || 0) + amt).toFixed(2));
+  S.logs.unshift(`📈 Investiti ${fmt(amt)} in ${inv.name}`); saveGame(); renderAll();
+}
+function sellInvest(id, all) {
+  const val = Number(S.investments[id]) || 0;
+  if (val <= 0.01) return toast('Non hai nulla da prelevare.');
+  let amt = all ? val : readAmount(id);
+  if (amt <= 0) return toast('Scrivi una somma valida.');
+  if (amt > val + 0.01) return toast(`Puoi prelevare al massimo ${fmt(val)}.`);
+  if (amt >= val - 0.01) amt = val;
+  S.money += amt; S.investments[id] = Number(Math.max(0, val - amt).toFixed(2));
+  S.logs.unshift(`💵 Prelevati ${fmt(amt)}`); saveGame(); renderAll();
+}
+function buyLuxury(id) {
+  const item = LUXURY_CATALOG.find(x => x.id === id);
+  if (!item || S.assets.includes(id)) return;
+  if (S.money < item.price) return toast('Fondi insufficienti!');
+  S.money -= item.price; S.assets.push(id);
+  burst(['✨','🎉']);
+  S.status += item.status; S.happy = Math.min(100, S.happy + item.happy);
+  S.logs.unshift(`✨ Acquistato: ${item.name} (${item.brand})`); saveGame(); renderAll();
+}
+function findPartner() {
+  const p = PARTNERS_POOL[Math.floor(Math.random() * PARTNERS_POOL.length)];
+  S.partner = Object.assign({}, p, { affinity: 60 });
+  S.chat = [{ from: 'them', text: PERSONA[p.name].hello }]; S.memory = {};
+  S.logs.unshift(`❤️ Hai conosciuto ${p.name} (${p.job})`); saveGame(); renderAll();
+}
+function breakup() {
+  if (!S.partner) return;
+  S.logs.unshift(`💔 Hai chiuso la storia con ${S.partner.name}.`);
+  S.partner = null; S.chat = []; saveGame(); renderAll();
+}
+
+const PERSONA = {
+  Sofia: { hello: 'ehii, sono Sofia ✨ tra un casting e l’altro, tu chi sei?', e: ['✨','😘','🙈'], love: 'viaggiare', food: 'il sushi', work: ['ho fatto tre ore di prove abiti, ho i piedi distrutti','domani ho uno shooting all’alba, aiuto'], tease: 'mmh, vediamo se sei interessante' },
+  Giulia: { hello: 'Ciao, sono Giulia. Progetto case e giudico in silenzio i divani altrui 😄', e: ['😄','🙂','📐'], love: 'le mostre di design', food: 'la carbonara', work: ['il cliente ha cambiato idea sulla cucina. Di nuovo.','oggi in cantiere pioveva dentro, benissimo'], tease: 'ok, per ora hai superato il primo esame' },
+  Martina: { hello: 'Heyy! Martina, organizzo eventi 🎉 se mi annoi ti metto in lista d’attesa', e: ['🎉','😂','🔥'], love: 'ballare', food: 'la pizza', work: ['il dj di sabato mi ha dato buca, sto impazzendo','ho 200 invitati e 120 sedie, dimmi tu'], tease: 'ahah ci stai provando eh' },
+  Alessandro: { hello: 'Ciao, Alessandro. Ho cinque minuti prima di una call, sfruttali bene 😎', e: ['😎','💪','😏'], love: 'la barca', food: 'una bella bistecca', work: ['investitori fino alle 9, sono cotto','ho chiuso un accordo oggi, mi sento un re'], tease: 'interessante, continua' },
+  Lorenzo: { hello: 'ciao, sono Lorenzo 📷 stavo sistemando delle foto, mi hai salvato', e: ['📷','🌅','😊'], love: 'i tramonti in montagna', food: 'il ramen', work: ['ho aspettato due ore la luce giusta e poi è piovuto','matrimonio tutto il giorno, ho male ovunque'], tease: 'hai un modo curioso di scrivere, mi piace' }
+};
+let typing = false, lastWork = 0;
+const used = [];
+function pick(list) {
+  const fresh = list.filter(t => !used.includes(t));
+  const t = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
+  used.push(t); if (used.length > 30) used.shift(); return t;
+}
+const who = () => PERSONA[S.partner.name];
+const female = () => ['Sofia','Giulia','Martina'].includes(S.partner.name);
+const g = (f, m) => female() ? f : m;
+function composeReply(txt) {
+  const p = who(), low = txt.toLowerCase(), mem = S.memory || (S.memory = {}), aff = S.partner.affinity;
+  let m;
+  if (/\b(stupid|idiota|brutt|cretin|scem|fai schifo|odio te|ti odio|vaffa|zitt)/.test(low))
+    return { d: -8, t: pick(['scusa?? così no, eh','wow. me la segno questa 😐', `ci sono rimast${g('a','o')} male, sinceramente`]) };
+  if (/\b(scusa|scusami|perdon|mi dispiace)\b/.test(low))
+    return { d: 4, t: pick(['va bene, per stavolta passa 😌','ok, ma mi devi un aperitivo','apprezzo che l’hai detto']) };
+  if ((m = txt.match(/\b(?:mi piace|adoro|amo) (?!te\b)([^.,!?]{3,30})/i))) {
+    mem.like = m[1].trim();
+    return { d: 4, t: pick([`${mem.like}? non me l’aspettavo, mi segno`, `ah quindi ${mem.like}… a me invece fa impazzire ${p.love}`]) };
+  }
+  if (/\bti amo\b|mi manchi|sei la mia|sei il mio/.test(low)) {
+    if (aff < 60) return { d: 1, t: pick(['ehi piano, ci conosciamo da poco 😅','che corsa! fammi abituare a te prima']) };
+    return { d: 7, t: pick([`anche tu mi manchi, ${S.name} ❤️`, 'smettila che poi ci credo… anzi no, continua ❤️']) };
+  }
+  if (/(sposa|matrimonio|figli)/.test(low))
+    return { d: aff >= 80 ? 4 : -2, t: aff >= 80 ? 'me lo stai chiedendo per messaggio?? voglio scena, anello e tutto 💍' : 'ehm… ne parliamo più avanti, ok?' };
+  if (/(soldi|ricc|macchina|auto\b|ferrari|porsche|lambo|bmw|audi|villa|casa)/.test(low)) {
+    const car = LUXURY_CATALOG.find(x => S.assets.includes(x.id) && x.cat === 'car');
+    if (car) return { d: 3, t: pick([`quando mi porti a fare un giro con la ${car.name}?`, `ok la ${car.name} è bella, ma guidi piano vero?`]) };
+    return { d: 1, t: pick(['i soldi fanno comodo, ma non è per quello che ti scrivo','prima il conto in banca o prima portarmi fuori? 😏']) };
+  }
+  if (/(come stai|come va|tutto bene|tutto ok)/.test(low)) {
+    lastWork = (lastWork + 1) % p.work.length;
+    return { d: 3, t: `${pick(['insomma','abbastanza bene dai','stanchissim' + g('a','o')])}: ${p.work[lastWork]}. tu?` };
+  }
+  if (/(lavor|giornata|che fai|cosa fai|che combini)/.test(low))
+    return { d: 3, t: pick([...p.work, `niente, divano e telefono. aspettavo un messaggio, forse il tuo`]) };
+  if (/(uscir|usciamo|cena|aperitiv|drink|pizza|sushi|cinema|stasera|domani|weekend)/.test(low)) {
+    if (S.partner.affinity < 35) return { d: 0, t: pick(['stasera non posso…','vediamo, ultimamente ti sei fatto sentire poco']) };
+    return { d: 6, t: pick([`ci sto, ma scelgo io: ${p.food} 😋`, 'ok, però se arrivi in ritardo ordino senza di te', 'dipende… offri tu? scherzo. forse.']) };
+  }
+  if (/(bell[oaie]|carin|dolc|fig[oa]|stupend|bravissim|simpatic)/.test(low))
+    return { d: 5, t: pick(['ma smettila 🙈', p.tease, 'lo dici a tutti o solo a me?']) };
+  if (/(stanc|triste|male|stress|brutta giornata|nervos)/.test(low))
+    return { d: 4, t: pick(['mi dispiace. vuoi raccontarmi o preferisci che ti distragga?','vieni qui, giornataccia annullata d’ufficio','cos’è successo?']) };
+  if (/^(ciao|ehi|hey|buongiorno|buonasera|salve|weila)/.test(low))
+    return { d: 2, t: pick([`ehi ${S.name}!`, 'ciao tu 👀', 'oh, guarda chi si rivede', 'heyy, ti stavo quasi scrivendo io']) };
+  if (/^(si|sì|ok|okay|va bene|no|boh|mah|k)[.!]*$/.test(low))
+    return { d: -1, t: pick(['tutto qui? 😂','che entusiasmo eh','ok… (sto aspettando il resto)']) };
+  if (/(ahah|haha|lol|😂|🤣)/.test(low))
+    return { d: 3, t: pick(['ahahah almeno ridi alle stesse cose','scemo ahah'.replace('scemo', g('scemo','scema')),'non ridere, sono seri' + g('a','o') + ' 😂']) };
+  if (low.includes('?'))
+    return { d: 2, t: pick(['domanda difficile. tu che diresti?','mmh, te lo dico di persona','dipende da quanto sei curios' + g('o','a') + ' 😏','non saprei, perché me lo chiedi?']) };
+  if (mem.like && Math.random() < 0.3)
+    return { d: 3, t: `comunque stavo pensando che mi avevi parlato di ${mem.like}. racconta meglio` };
+  const bit = txt.length > 25 ? pick(['aspetta, questa non me l’aspettavo','ok ti seguo','seriamente?']) : pick(['mmh','ah sì?','ok']);
+  return { d: 1, t: `${bit} ${pick(['e poi?','continua','e tu come l’hai presa?','dimmi di più'])}` };
+}
+function partnerWrites() {
+  const p = who();
+  S.chat.push({ from: 'them', text: pick([`sono sparit${g('a','o')}? no, sei tu che non scrivi 👀`, p.work[0], `oggi ho pensato a te mentre mangiavo ${p.food}`, `mi porti a fare qualcosa? ho voglia di ${p.love}`]) });
+  S.logs.unshift(`💬 ${S.partner.name} ti ha scritto`);
+}
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  if (!inp || !S.partner || typing) return;
+  const txt = inp.value.trim(); if (!txt) return;
+  const partner = S.partner; S.chat.push({ from: 'me', text: txt });
+  const r = composeReply(txt);
+  const emoji = !/\p{Extended_Pictographic}/u.test(r.t) && Math.random() < 0.3 ? ' ' + pick(who().e) : '';
+  if (r.d < 0 || S.chatCount < 3) partner.affinity = clamp(partner.affinity + r.d);
+  S.chatCount++; typing = true; saveGame(); renderFamily();
+  setTimeout(() => {
+    typing = false; if (S.partner !== partner) return renderFamily();
+    S.chat.push({ from: 'them', text: r.t + emoji });
+    if (S.chat.length > 60) S.chat.splice(0, S.chat.length - 60);
+    saveGame(); renderFamily();
+  }, 600 + Math.min(1800, r.t.length * 30));
+}
+
+function renderHeader() {
+  if (!S) return;
+  document.getElementById('ui-name').textContent = S.name;
+  document.getElementById('ui-age').textContent = `${S.age} anni • Sett. ${S.weeks + 1}`;
+  animateMoney(Math.round(S.money));
+  document.getElementById('ui-health-txt').textContent = S.health + '%';
+  document.getElementById('ui-health-bar').style.width = S.health + '%';
+  document.getElementById('ui-health-bar').style.background = S.health > 50 ? '#22c55e' : S.health > 25 ? '#f5b942' : '#ef4444';
+  document.getElementById('ui-happy-txt').textContent = S.happy + '%';
+  document.getElementById('ui-happy-bar').style.width = S.happy + '%';
+  document.getElementById('ui-status-txt').textContent = S.status;
+  document.getElementById('ui-status-bar').style.width = Math.min(100, S.status / 2) + '%';
+}
+function renderHome() {
+  const { inc, exp, net } = getWeeklyTotals();
+  document.getElementById('tab-home').innerHTML = `
+    <div class="card">
+      <div class="card-title">Bilancio Settimanale</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-lbl">Entrate</div><div class="stat-val green">+${fmt(inc)}</div></div>
+        <div class="stat-box"><div class="stat-lbl">Spese (vita inclusa)</div><div class="stat-val red">-${fmt(exp)}</div></div>
+      </div>
+      <div style="margin-top:10px;text-align:center;font-weight:800;font-size:15px;" class="${net >= 0 ? 'green' : 'red'}">
+        Netto settimanale: ${net >= 0 ? '+' : ''}${fmt(net)}
+      </div>
+    </div>
+    <button class="btn" type="button" onclick="advanceWeek()">⏭ Avanza di 1 settimana</button>
+    <div class="card">
+      <div class="card-title"><span>Questa settimana</span><span class="gold">${'⚡'.repeat(S.energy) || 'esausto'}</span></div>
+      <div class="row">${Object.entries(ACTIONS).map(([id, a]) => `<button class="btn btn-sm btn-dark" type="button" onclick="doAction('${id}')" ${S.energy && S.money >= a.cost ? '' : 'disabled'}>${a.label}${a.cost ? ' ' + fmt(a.cost) : ''}</button>`).join('')}</div>
+    </div>
+    <button class="btn btn-green" type="button" onclick="startDeal()" ${S.energy ? '' : 'disabled'}>🎯 Trattativa lampo (1⚡)</button>
+    <div class="card">
+      <div class="card-title"><span>Obiettivi</span><span class="gold">${(S.badges || []).length}/${BADGES.length}</span></div>
+      <div class="badges">${BADGES.map(b => `<div class="badge ${(S.badges || []).includes(b.id) ? 'on' : ''}"><b>${b.icon}</b>${b.name}</div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Lavoro</span><span class="green">+${fmt(jobOf().pay)}/m</span></div>
+      <div class="row">${JOBS.map(j => `<button class="btn btn-sm ${S.job === j.id ? '' : 'btn-dark'}" type="button" onclick="setJob('${j.id}')" ${S.status >= j.status ? '' : 'disabled'}>${j.name}${S.status < j.status ? ' 🔒' + j.status : ''}</button>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Patrimonio netto</span><span class="green">${fmt(netWorth())}</span></div>
+      <div class="muted">${(g => g ? `Prossimo traguardo: ${g.name} (${fmt(g.v)})` : 'Tutti i traguardi raggiunti 👑')(GOALS.find(g => !S.goals.includes(g.v)))}</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Diario della Vita</div>
+      <div>${S.logs.slice(0, 8).map(l => `<div class="log-item">${l}</div>`).join('')}</div>
+    </div>`;
+}
+function renderBusiness() {
+  const owned = S.businesses.map((b, i) => {
+    const def = BUSINESS_CATALOG.find(x => x.id === b.id);
+    const upCost = Math.round(def.cost * 0.9 * b.level);
+    const salePrice = getBusinessValuation(b, def);
+    const multPct = Math.round(((b.marketMult || 1) - 1) * 100);
+    return `
+      <div class="card">
+        <div class="card-title"><span>${def.name} <span class="gold">Lv.${b.level}</span></span><span class="green">+${fmt((def.income - def.upkeep) * b.level)}/m</span></div>
+        <div class="muted" style="margin-bottom:6px;">Valutazione rivendita: <span class="gold">${fmt(salePrice)}</span> (${multPct >= 0 ? '+' : ''}${multPct}%)</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-sm btn-green" type="button" onclick="upgradeBusiness(${i})">Potenzia (${fmt(upCost)})</button>
+          <button class="btn btn-sm btn-red" type="button" onclick="sellBusiness(${i})">Vendi (${fmt(salePrice)})</button>
+        </div>
+      </div>`;
+  }).join('');
+  const list = BUSINESS_CATALOG.filter(b => (bizFilter === 'all' || b.cat === bizFilter) && !S.businesses.some(o => o.id === b.id)).map(b => `
+    <div class="card">
+      <div class="card-title"><span>${b.name}</span><span class="gold">${fmt(b.cost)}</span></div>
+      <div class="muted">${b.desc}</div>
+      <div class="muted" style="margin:6px 0;">Rendita netta: <span class="green">+${fmt(b.income - b.upkeep)}/mese</span></div>
+      <button class="btn btn-sm" type="button" onclick="buyBusiness('${b.id}')">Compra attività</button>
+    </div>`).join('');
+  document.getElementById('tab-business').innerHTML = `
+    <div class="pills">
+      <div class="pill ${bizFilter==='all'?'active':''}" onclick="bizFilter='all';renderBusiness()">Tutti</div>
+      <div class="pill ${bizFilter==='nightlife'?'active':''}" onclick="bizFilter='nightlife';renderBusiness()">🎵 Nightlife</div>
+      <div class="pill ${bizFilter==='dealer'?'active':''}" onclick="bizFilter='dealer';renderBusiness()">🚗 Motori</div>
+      <div class="pill ${bizFilter==='realestate'?'active':''}" onclick="bizFilter='realestate';renderBusiness()">🏗️ Immobiliare</div>
+      <div class="pill ${bizFilter==='tech'?'active':''}" onclick="bizFilter='tech';renderBusiness()">💻 Tech & AI</div>
+      <div class="pill ${bizFilter==='finance'?'active':''}" onclick="bizFilter='finance';renderBusiness()">📊 M&A</div>
+      <div class="pill ${bizFilter==='luxury'?'active':''}" onclick="bizFilter='luxury';renderBusiness()">👑 Lusso & Holding</div>
+    </div>
+    ${bizFilter==='nightlife' ? `<button class="btn btn-dark" type="button" onclick="specialNight()">🎉 Organizza Serata Speciale</button>` : ''}
+    ${owned ? `<div class="muted" style="font-weight:700;margin-top:4px;">PORTAFOGLIO ATTIVITÀ (COMPRA / RIVENDI)</div>${owned}` : ''}
+    <div class="muted" style="font-weight:700;margin-top:4px;">MERCATO AZIENDE</div>
+    ${list || '<div class="card muted">Hai già comprato tutte le attività di questa categoria.</div>'}`;
+}
+function renderInvest() {
+  document.getElementById('tab-invest').innerHTML = INVEST_CATALOG.map(inv => {
+    const val = Number(S.investments[inv.id]) || 0;
+    return `
+      <div class="card">
+        <div class="card-title"><span>${inv.name}</span><span class="green">${fmt(val)}</span></div>
+        <div class="muted" style="margin-bottom:8px;">Oscillazione settimanale: ${(inv.minR*100).toFixed(1)}% / +${(inv.maxR*100).toFixed(1)}%</div>
+        <input id="amt-${inv.id}" class="input-box" inputmode="numeric" placeholder="Somma in €" style="padding:10px 12px;margin-bottom:8px;">
+        <div class="row">
+          <button class="btn btn-sm" type="button" onclick="buyInvest('${inv.id}')">Investi</button>
+          <button class="btn btn-sm btn-dark" type="button" onclick="sellInvest('${inv.id}')">Preleva</button>
+          <button class="btn btn-sm btn-dark" type="button" onclick="buyInvest('${inv.id}', true)">Investi tutto</button>
+          <button class="btn btn-sm btn-dark" type="button" onclick="sellInvest('${inv.id}', true)">Preleva tutto</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+function getLuxuryArt(item) {
+  const palettes = [
+    ['#1d4ed8','#090d16','#f5b942','#fef08a'], ['#0f766e','#042f2e','#5eead4','#ccfbf1'],
+    ['#991b1b','#090d16','#ef4444','#fecaca'], ['#1e3a8a','#060b19','#60a5fa','#dbeafe'],
+    ['#78350f','#18120c','#fbbf24','#fef3c7'], ['#312e81','#090a16','#a5b4fc','#e0e7ff'],
+    ['#065f46','#051e16','#34d399','#d1fae5']
+  ];
+  const [c1, c2, main, hi] = palettes[item.id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % palettes.length];
+  if (item.cat === 'car') {
+    return `<svg class="item-img" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(item.name)}">
+      <defs><linearGradient id="g-${item.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <rect width="600" height="320" fill="url(#g-${item.id})"/><rect x="0" y="232" width="600" height="88" fill="#070a10" opacity="0.7"/>
+      <ellipse cx="305" cy="242" rx="225" ry="18" fill="#000" opacity="0.55"/>
+      <path d="M92 214 L126 174 L212 138 L368 134 L468 164 L526 206 L518 228 L98 228 Z" fill="${main}"/>
+      <path d="M218 145 L358 142 L425 172 L205 175 Z" fill="#0b1120" opacity="0.9"/>
+      <path d="M110 205 L510 205" stroke="${hi}" stroke-width="3" opacity="0.85"/>
+      <circle cx="182" cy="228" r="36" fill="#090d16" stroke="${hi}" stroke-width="4"/><circle cx="182" cy="228" r="7" fill="${hi}"/>
+      <circle cx="436" cy="228" r="36" fill="#090d16" stroke="${hi}" stroke-width="4"/><circle cx="436" cy="228" r="7" fill="${hi}"/>
+      <text x="24" y="36" fill="${hi}" font-size="13" font-weight="800" letter-spacing="1.5">${esc(item.brand.toUpperCase())}</text>
+    </svg>`;
+  }
+  if (item.cat === 'house') {
+    return `<svg class="item-img" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(item.name)}">
+      <defs><linearGradient id="g-${item.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <rect width="600" height="320" fill="url(#g-${item.id})"/><circle cx="485" cy="72" r="36" fill="${hi}" opacity="0.22"/>
+      <rect x="0" y="238" width="600" height="82" fill="#070a10"/><rect x="115" y="84" width="370" height="160" rx="12" fill="#111827" stroke="${main}" stroke-width="3"/>
+      <rect x="145" y="114" width="94" height="58" rx="6" fill="${hi}" opacity="0.82"/><rect x="253" y="114" width="94" height="58" rx="6" fill="${hi}" opacity="0.6"/><rect x="361" y="114" width="94" height="58" rx="6" fill="${hi}" opacity="0.82"/>
+      <text x="24" y="36" fill="${hi}" font-size="13" font-weight="800" letter-spacing="1.5">${esc(item.brand.toUpperCase())}</text>
+    </svg>`;
+  }
+  return `<svg class="item-img" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(item.name)}">
+    <defs><linearGradient id="g-${item.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="600" height="320" fill="url(#g-${item.id})"/>
+    <circle cx="300" cy="160" r="88" fill="#090d16" stroke="${main}" stroke-width="12"/>
+    <line x1="300" y1="160" x2="300" y2="108" stroke="${hi}" stroke-width="5" stroke-linecap="round"/>
+    <line x1="300" y1="160" x2="344" y2="160" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+    <text x="24" y="36" fill="${hi}" font-size="13" font-weight="800" letter-spacing="1.5">${esc(item.brand.toUpperCase())}</text>
+  </svg>`;
+}
+function renderLuxury() {
+  const filtered = LUXURY_CATALOG.filter(x => luxFilter === 'all' || x.cat === luxFilter);
+  const html = filtered.map(item => {
+    const owned = S.assets.includes(item.id);
+    return `<div class="item-card">${getLuxuryArt(item)}<div class="item-body">
+      <div class="item-row"><strong style="font-size:15px;">${item.name}</strong><span class="gold" style="font-weight:800;">${fmt(item.price)}</span></div>
+      <div class="muted">📍 ${item.brand} • Status +${item.status} • Mant. ${fmt(item.upkeep)}/m</div>
+      <button class="btn btn-sm ${owned ? 'btn-dark' : ''}" type="button" onclick="${owned ? 'sellLuxury' : 'buyLuxury'}('${item.id}')">${owned ? '✅ Tuo • Vendi a ' + fmt(resale(item)) : 'Acquista'}</button>
+    </div></div>`;
+  }).join('');
+  document.getElementById('tab-luxury').innerHTML = `
+    <div class="pills">
+      <div class="pill ${luxFilter==='all'?'active':''}" onclick="luxFilter='all';renderLuxury()">Tutto (${LUXURY_CATALOG.length})</div>
+      <div class="pill ${luxFilter==='car'?'active':''}" onclick="luxFilter='car';renderLuxury()">🏎️ Auto</div>
+      <div class="pill ${luxFilter==='house'?'active':''}" onclick="luxFilter='house';renderLuxury()">🏠 Case</div>
+      <div class="pill ${luxFilter==='extra'?'active':''}" onclick="luxFilter='extra';renderLuxury()">⌚ Orologi & Extra</div>
+    </div>${html}`;
+}
+function renderFamily() {
+  const el = document.getElementById('tab-family');
+  if (!S.partner) {
+    el.innerHTML = `<div class="card" style="text-align:center;padding:28px 16px;"><div style="font-size:40px;margin-bottom:8px;">💘</div><div style="font-weight:700;font-size:16px;margin-bottom:6px;">Al momento sei single</div><div class="muted" style="margin-bottom:14px;">Trova qualcuno di speciale, guarda il suo profilo e chatta per conoscerlo!</div><button class="btn" type="button" onclick="findPartner()">Trova un partner</button></div>`;
+    return;
+  }
+  const p = S.partner;
+  const mood = p.affinity >= 80 ? 'Innamorato/a ❤️' : p.affinity >= 50 ? 'Buona sintonia 😊' : p.affinity >= 25 ? 'Fredda 😐' : 'In crisi ⚠️';
+  el.innerHTML = `
+    <div class="card"><div class="card-title"><span>Situazione sentimentale</span><span class="gold">${p.affinity}% • ${mood}</span></div><div class="bar-bg" style="height:8px;"><div class="bar-fill" style="width:${p.affinity}%;background:#ec4899;"></div></div></div>
+    <div class="card">
+      <div class="partner-header">
+        <img class="partner-img" src="${p.img}" alt="${esc(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="partner-img" style="display:none;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#f5b942;">${esc(p.name[0])}</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:16px;">${p.name}, ${p.age} anni</div>
+          <div class="muted">${p.job} • Fascino ${p.charm}/100</div>
+          <button class="btn btn-sm btn-red" type="button" style="margin-top:8px;" onclick="breakup()">💔 Lascia</button>
+          <button class="btn btn-sm" type="button" style="margin-top:8px;" onclick="dateNight()">🥂 Esci (€120, 1⚡)</button>
+          ${p.married ? '<div class="gold" style="margin-top:6px;">💍 Sposati</div>' : p.affinity >= 85 ? '<button class="btn btn-sm btn-green" type="button" style="margin-top:8px;" onclick="marry()">💍 Sposa (€15.000)</button>' : ''}
+        </div>
+      </div>
+      <div class="chat-box" id="chat-box">${S.chat.map(m => `<div class="msg ${m.from==='me'?'msg-me':'msg-them'}">${esc(m.text)}</div>`).join('')}${typing ? '<div class="msg msg-them muted">sta scrivendo…</div>' : ''}</div>
+      <div class="muted" style="margin-bottom:8px;">Personaggio virtuale del gioco</div>
+      <div class="chat-input-row">
+        <input id="chat-inp" class="input-box" style="padding:10px 12px;font-size:14px;" placeholder="Scrivi un messaggio..." onkeydown="if(event.key==='Enter'&&!event.isComposing)sendChat()">
+        <button class="btn btn-sm" type="button" onclick="sendChat()">Invia</button>
+      </div>
+    </div>`;
+  const box = document.getElementById('chat-box'); if (box) box.scrollTop = box.scrollHeight;
+}
+function renderAll() {
+  checkBadges();
+  document.querySelectorAll('.content').forEach(c => c.classList.add('still'));
+  renderHeader(); renderHome(); renderBusiness(); renderInvest(); renderLuxury(); renderFamily();
+}
+init();
+</script>
+</body>
+</html>
